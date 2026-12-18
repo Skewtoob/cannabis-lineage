@@ -1437,6 +1437,12 @@
 </footer>
 
 <script>
+let _backupFileHandle=null,_backupTimer=null;
+function _storeData(key,value){
+  localStorage.setItem(key,value);
+  _backupSchedule();
+}
+
 const N=[
  // COL 0: Landraces & Original Heirlooms
  {id:'afghani',label:'Afghani',type:'landrace',col:0,origin:'Afghanistan',thc:[18,22],cbd:[0.1,0.5],awards:[],breeder:'Landrace',year:1970,flower:[56,63],yld:'high',avail:'landrace',dispute:null,parents:[],terps:['myrcene','caryophyllene','pinene'],
@@ -21958,7 +21964,7 @@ function pgLoadProjects() {
 }
 
 function pgSaveProjects(projects) {
-  try { localStorage.setItem(PG_STORAGE_KEY, JSON.stringify(projects)); } catch(e) {}
+  try { _storeData(PG_STORAGE_KEY, JSON.stringify(projects)); } catch(e) {}
 }
 
 function pgSaveProject() {
@@ -22071,7 +22077,7 @@ function pgRenderSavedProjects() {
         + escHtml(p.topCross.labelA) + ' × ' + escHtml(p.topCross.labelB)
       + '</div>'
       + '<div style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--muted);margin-bottom:8px;line-height:1.6;">'
-        + (t.thc ? 'THC: ' + t.thc : '') + (t1name ? '  ·  ' + t1name : '') + '  ·  ' + date
+        + (t.thc ? 'THC: ' + escHtml(t.thc) : '') + (t1name ? '  ·  ' + escHtml(t1name) : '') + '  ·  ' + date
       + '</div>'
       + (p.notes ? '<div style="font-size:10px;color:var(--text);background:var(--bg3);border-radius:3px;padding:5px 7px;margin-bottom:8px;line-height:1.5;white-space:pre-wrap;">' + escHtml(p.notes) + '</div>' : '')
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
@@ -22589,7 +22595,7 @@ function tlSetZoom(sz){
     const b=document.getElementById('tl-zoom-'+k);
     if(b)b.classList.toggle('active',k===sz);
   });
-  try{localStorage.setItem('tlZoom',sz);}catch(e){}
+  try{_storeData('tlZoom',sz);}catch(e){}
   const panel=document.getElementById('panel-timeline');
   if(panel&&panel.style.display!=='none')tlLayout();
 }
@@ -24117,7 +24123,7 @@ function mdpSetSize(sz){
     btn.style.background  = on ? 'rgba(168,159,110,0.1)' : 'transparent';
     btn.style.color       = on ? 'var(--accent)' : 'var(--muted)';
   });
-  try{ localStorage.setItem(MDP_SIZE_KEY, sz); }catch(e){}
+  try{ _storeData(MDP_SIZE_KEY, sz); }catch(e){}
 }
 (function(){
   try{ const sz = localStorage.getItem(MDP_SIZE_KEY)||'m'; mdpSetSize(sz); }catch(e){}
@@ -24758,7 +24764,7 @@ function mdpSaveNotes(){
     const all = JSON.parse(localStorage.getItem(MDP_NOTES_KEY)||'{}');
     if(val.trim()) all[region.name] = val;
     else delete all[region.name];
-    localStorage.setItem(MDP_NOTES_KEY, JSON.stringify(all));
+    _storeData(MDP_NOTES_KEY, JSON.stringify(all));
   }catch(e){}
 }
 
@@ -25319,7 +25325,7 @@ function _tourRender(){
 }
 function _tourNext(){if(_tourI<_TOUR.length-1){_tourI++;_tourRender();}else{_tourEnd();}}
 function _tourPrev(){if(_tourI>0){_tourI--;_tourRender();}}
-function _tourEnd(){_tourClearGlow();try{localStorage.setItem('srh_tour_seen','1');}catch(e){}const o=document.getElementById('tour-overlay');if(o)o.style.display='none';}
+function _tourEnd(){_tourClearGlow();try{_storeData('srh_tour_seen','1');}catch(e){}const o=document.getElementById('tour-overlay');if(o)o.style.display='none';}
 setTimeout(function(){try{if(!localStorage.getItem('srh_tour_seen'))startTour();}catch(e){}},900);
 
 // Mobile: collapse the global control bar behind a "Filters" toggle (search stays visible)
@@ -26059,7 +26065,7 @@ function vaultSort(key, btn) {
 
 function vaultSetSize(sz) {
   vaultSize = sz;
-  localStorage.setItem('cannabis-vault-size', sz);
+  _storeData('cannabis-vault-size', sz);
   document.querySelectorAll('.vault-sz-btn').forEach(b => {
     b.classList.toggle('active', b.textContent === sz.toUpperCase());
   });
@@ -26628,7 +26634,7 @@ function vaultSearchLineage(label) {
 const COL_KEY='srh_collection';
 let COL={};
 function colLoad(){try{COL=JSON.parse(localStorage.getItem(COL_KEY)||'{}')}catch(e){COL={}}}
-function colSave(){try{localStorage.setItem(COL_KEY,JSON.stringify(COL))}catch(e){}}
+function colSave(){try{_storeData(COL_KEY,JSON.stringify(COL))}catch(e){}}
 function colGet(id){return COL[id]||{grown:false,tried:false,want:false,own:false}}
 function colHasAny(id){const c=COL[id];return !!(c&&(c.grown||c.tried||c.want||c.own))}
 function colSet(id,field,val){
@@ -27389,7 +27395,7 @@ function labSendToCompare(ids){
 // ── STRAIN NOTES & RATINGS ────────────────────────────────────────
 const NOTES_KEY='srh_strain_notes';
 function notesLoad(){try{return JSON.parse(localStorage.getItem(NOTES_KEY)||'{}');}catch(e){return{};}}
-function notesSave(all){try{localStorage.setItem(NOTES_KEY,JSON.stringify(all));}catch(e){}}
+function notesSave(all){try{_storeData(NOTES_KEY,JSON.stringify(all));}catch(e){}}
 function notesSetStars(id,stars){const all=notesLoad();if(!all[id])all[id]={stars:0,note:''};all[id].stars=stars;notesSave(all);notesRenderStars(id,stars);}
 function notesSetNote(id,val){const all=notesLoad();if(!all[id])all[id]={stars:0,note:''};all[id].note=val;notesSave(all);}
 function notesRenderStars(id,active){
@@ -27439,7 +27445,7 @@ function sotdInit(){
   nameEl.textContent=n.label;
   metaEl.textContent=(n.type||'')+(n.breeder?' · '+n.breeder:'')+(n.year?' · '+n.year:'');
   banner.style.display='flex';
-  localStorage.setItem('srh_sotd_seed',String(seed));
+  _storeData('srh_sotd_seed',String(seed));
 }
 function sotdOpen(){
   if(!_sotdId)return;
@@ -27449,7 +27455,7 @@ function sotdOpen(){
 }
 function sotdDismiss(){
   const seed=localStorage.getItem('srh_sotd_seed')||'0';
-  localStorage.setItem('srh_sotd_dismissed',seed);
+  _storeData('srh_sotd_dismissed',seed);
   const banner=document.getElementById('sotd-banner');
   if(banner)banner.style.display='none';
 }
@@ -27457,7 +27463,7 @@ function sotdDismiss(){
 // ── LAB SAVES ──────────────────────────────────────────────────────
 const LAB_SAVES_KEY='srh_lab_saves';
 function labLoadSaves(){try{return JSON.parse(localStorage.getItem(LAB_SAVES_KEY)||'[]');}catch(e){return[];}}
-function labPersistSaves(arr){try{localStorage.setItem(LAB_SAVES_KEY,JSON.stringify(arr));}catch(e){}}
+function labPersistSaves(arr){try{_storeData(LAB_SAVES_KEY,JSON.stringify(arr));}catch(e){}}
 function labSaveCross(){
   if(labStrains.length<2){alert('Nothing to save — add strains and analyze first.');return;}
   const crossName=labStrains.map(s=>s.label).join(' x ');
@@ -27492,8 +27498,8 @@ function labRenderSaved(){
   }
   list.innerHTML=saves.map(s=>`
     <div style="padding:12px;background:var(--bg2);border:.5px solid var(--border2);border-radius:4px;">
-      <div style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--accent);margin-bottom:6px;line-height:1.5;">${s.name}</div>
-      <div style="font-family:IBM Plex Mono,monospace;font-size:9px;color:var(--muted);margin-bottom:10px;">${s.date}</div>
+      <div style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--accent);margin-bottom:6px;line-height:1.5;">${escHtml(s.name)}</div>
+      <div style="font-family:IBM Plex Mono,monospace;font-size:9px;color:var(--muted);margin-bottom:10px;">${escHtml(s.date)}</div>
       <div style="display:flex;gap:6px;">
         <button onclick="labLoadSaved(${s.id})" style="font-family:IBM Plex Mono,monospace;font-size:10px;padding:3px 8px;cursor:pointer;border:.5px solid var(--accent);background:transparent;border-radius:3px;color:var(--accent);">Load</button>
         <button onclick="labDeleteSaved(${s.id})" style="font-family:IBM Plex Mono,monospace;font-size:10px;padding:3px 8px;cursor:pointer;border:.5px solid var(--border2);background:transparent;border-radius:3px;color:var(--muted);">Delete</button>
@@ -27754,7 +27760,7 @@ function linksRender(q){
 }
 
 const _fsaSupported=typeof window!=='undefined'&&'showSaveFilePicker' in window;
-let _backupFileHandle=null,_backupTimer=null;
+
 const TEXT_SIZE_KEY='srh_text_size';
 layout();
 _applyHash();
@@ -27775,15 +27781,10 @@ window.addEventListener('resize',()=>{
 // ══════════════════════════════════════════════
 // SAVE / LOAD MY DATA
 // ══════════════════════════════════════════════
-const _SAVE_KEYS=[
-  'srh_collection','srh_lab_saves','srh_strain_notes',
-  'srh_sotd_dismissed','srh_sotd_seed',
-  'cannabis-vault-size','srh_text_size'
-];
 // ══ TEXT SIZE ══════════════════════════════════════
 function setTextSize(sz){
   sz=sz||'m';
-  localStorage.setItem(TEXT_SIZE_KEY,sz);
+  _storeData(TEXT_SIZE_KEY,sz);
   document.body.classList.remove('txt-s','txt-m','txt-l');
   document.body.classList.add('txt-'+sz);
   document.querySelectorAll('.txt-size-btn').forEach(b=>{
@@ -27891,25 +27892,157 @@ function _renderTerpCards(container){
 // BACKUP SYSTEM
 // ══════════════════════════════════════════════
 
-function _backupBuild(){
-  const data={};
-  for(let i=0;i<localStorage.length;i++){
-    const k=localStorage.key(i);if(!k)continue;
-    if(k.startsWith('srh_')||k==='cannabis-vault-size'||k==='tlZoom'){
-      const raw=localStorage.getItem(k);
-      try{data[k]=JSON.parse(raw);}catch(e){data[k]=raw;}
-    }
+// Only portable user data belongs in backups. Device and backup status stay local.
+const _portableData = new Map([
+  ['srh_collection','Collection'],
+  ['srh_lab_saves','Lab crosses'],
+  ['srh_strain_notes','Strain notes and ratings'],
+  ['cannabis-lineage-projects','Playground projects'],
+  ['cannabis-map-notes','Map notes'],
+  ['srh_text_size','Text size'],
+  ['cannabis-vault-size','Vault size'],
+  ['cannabis-map-panel-size','Map panel size'],
+  ['tlZoom','Timeline zoom'],
+  ['pop-width','Detail panel width'],
+  ['srh_tour_seen','Tour status'],
+  ['srh_sotd_seed','Daily strain'],
+  ['srh_sotd_dismissed','Daily strain dismissal']
+]);
+const _SAVE_KEYS = [..._portableData.keys()];
+const _structuredKeys = new Set([
+  'srh_collection','srh_lab_saves','srh_strain_notes','cannabis-lineage-projects','cannabis-map-notes'
+]);
+
+function _validBackupValue(key, value){
+  const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const text = v => typeof v === 'string';
+  const strings = v => Array.isArray(v) && v.every(text);
+  const entries = check => record(value) && Object.entries(value).every(([id,v]) =>
+    id && !Object.hasOwn(Object.prototype,id) && check(v));
+  switch(key){
+    case 'srh_collection':
+      return entries(c => record(c) && Object.keys(c).length > 0 &&
+        Object.entries(c).every(([flag,on]) =>
+          ['grown','tried','want','own'].includes(flag) && typeof on === 'boolean'));
+    case 'srh_strain_notes':
+      return entries(n => record(n) && text(n.note) && Number.isInteger(n.stars) &&
+        n.stars >= 0 && n.stars <= 5);
+    case 'cannabis-map-notes':
+      return entries(text);
+    case 'srh_lab_saves':
+      return Array.isArray(value) && value.every(s => record(s) &&
+        Number.isSafeInteger(s.id) && text(s.name) && text(s.date) && strings(s.strainIds));
+    case 'cannabis-lineage-projects':
+      return Array.isArray(value) && value.every(p => record(p) &&
+        Number.isSafeInteger(p.id) && text(p.name) && record(p.targets) &&
+        record(p.topCross) && text(p.topCross.labelA) && text(p.topCross.labelB) &&
+        strings(p.ancInclude ?? []) && strings(p.ancExclude ?? []) &&
+        (p.score == null || Number.isFinite(p.score)));
+    case 'srh_sotd_seed':
+    case 'srh_sotd_dismissed': return /^(0|[0-9]{8})$/.test(value);
+    case 'srh_tour_seen': return value === '1';
+    case 'pop-width': return /^[0-9]{1,5}$/.test(value);
+    default: return ['s','m','l'].includes(value);
   }
-  return JSON.stringify({_version:1,_app:'strain-rabbit-hole',_savedAt:new Date().toISOString(),_keys:Object.keys(data).length,data},null,2);
 }
-function _backupDownload(){
-  const blob=new Blob([_backupBuild()],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;
-  a.download='strain-rabbit-hole-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
-  localStorage.setItem('srh_last_backup',Date.now().toString());
-  _backupStatusUpdate();
+
+// Save v1 stores localStorage strings. Backup v1 stores decoded JSON values.
+function _readBackup(obj){
+  const save = obj?.app === 'Strain Rabbit Hole' && obj.version === 1;
+  const backup = obj?._app === 'strain-rabbit-hole' && obj._version === 1;
+  const payload = save ? obj.keys : obj?.data;
+  if(save === backup || !payload || typeof payload !== 'object' || Array.isArray(payload) ||
+     (save ? 'data' in obj : 'keys' in obj) ||
+     (backup && obj._keys !== undefined && obj._keys !== Object.keys(payload).length)){
+    throw new Error('Unrecognized or incomplete Strain Rabbit Hole backup.');
+  }
+  const changes = [];
+  for(const [key,input] of Object.entries(payload)){
+    // Previous Data Backup versions also included device-specific metadata.
+    if(['srh_last_export','srh_last_backup','srh_backup_filename'].includes(key))continue;
+    if(!_portableData.has(key))throw new Error('Unsupported backup category. No changes made.');
+    const structured = _structuredKeys.has(key);
+    let value = input;
+    if(save && typeof input !== 'string')throw new Error('Invalid save entry.');
+    if(save && structured)value = JSON.parse(input);
+    if(!structured && typeof value === 'number')value = String(value);
+    if((!structured && typeof value !== 'string') || !_validBackupValue(key,value)){
+      throw new Error('Invalid data for ' + _portableData.get(key) + '.');
+    }
+    changes.push([key, save ? input : structured ? JSON.stringify(value) : value]);
+  }
+  if(!changes.length)throw new Error('No restorable data found.');
+  return changes;
+}
+
+function _backupBuild(save=false){
+  const values = {};
+  for(const key of _SAVE_KEYS){
+    const raw = localStorage.getItem(key);
+    if(raw !== null)values[key] = !save && _structuredKeys.has(key) ? JSON.parse(raw) : raw;
+  }
+  const now = new Date().toISOString();
+  const obj = save
+    ? {version:1,app:'Strain Rabbit Hole',savedAt:now,keys:values}
+    : {_version:1,_app:'strain-rabbit-hole',_savedAt:now,_keys:Object.keys(values).length,data:values};
+  _readBackup(obj); // Never replace a connected backup with unreadable data.
+  return JSON.stringify(obj,null,2);
+}
+
+function _applyBackup(changes){
+  const before = changes.map(([key]) => [key,localStorage.getItem(key)]);
+  let written = 0;
+  try{
+    for(const [key,value] of changes){
+      localStorage.setItem(key,value);
+      written++;
+      if(localStorage.getItem(key) !== value)throw new Error('Write verification failed.');
+    }
+  }catch(err){
+    let failed = false;
+    for(const [key,old] of before.slice(0,written).reverse()){
+      try{
+        if(old === null)localStorage.removeItem(key);
+        else localStorage.setItem(key,old);
+        if(localStorage.getItem(key) !== old)failed = true;
+      }catch(e){failed = true;}
+    }
+    throw new Error(failed ? 'Rollback incomplete. Check your data before saving again.'
+      : 'Storage write failed. Original data preserved. Check available browser space.');
+  }
+}
+
+async function backupRestore(file){
+  if(!file)return;
+  try{
+    const changes = _readBackup(JSON.parse(await file.text()));
+    const names = changes.map(([k])=>_portableData.get(k)).join(', ');
+    if(!confirm('Replace these categories and reload?\n\n'+names+
+      '\n\nOther categories will stay unchanged. Reconnect any automatic backup file after reload.'))return;
+    _applyBackup(changes);
+    clearTimeout(_backupTimer);
+    alert('Restored '+names+'. Reloading now.');
+  }catch(e){
+    alert('Restore failed. '+e.message);
+    return;
+  }
+  location.reload();
+}
+
+function _backupDownload(save=false){
+  try{
+    const blob=new Blob([_backupBuild(save)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='strain-rabbit-hole-'+(save?'save':'backup')+'-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    localStorage.setItem('srh_last_backup',Date.now().toString());
+    _backupStatusUpdate();
+  }catch(e){alert('Backup error. '+e.message);}
 }
 async function backupPickFile(){
   if(!_fsaSupported){_backupDownload();return;}
@@ -27926,36 +28059,25 @@ async function backupPickFile(){
 async function _backupWriteNow(){
   if(!_backupFileHandle)return;
   try{
+    const snapshot=_backupBuild();
     const w=await _backupFileHandle.createWritable();
-    await w.write(_backupBuild());await w.close();
+    try{await w.write(snapshot);await w.close();}
+    catch(err){await w.abort().catch(()=>{});throw err;}
     localStorage.setItem('srh_last_backup',Date.now().toString());
     _backupStatusUpdate();
     const btn=document.getElementById('backup-connect-btn');
     if(btn){const was=btn.textContent;btn.textContent='✓ Saved';setTimeout(()=>btn.textContent=was,1500);}
   }catch(e){
     console.warn('Backup write failed:',e);
-    if(e.name==='NotAllowedError'){_backupFileHandle=null;_backupStatusUpdate();}
+    _backupFileHandle=null;
+    _backupStatusUpdate();
+    alert('Automatic backup stopped. Check your backup file and reconnect. '+e.message);
   }
 }
 function _backupSchedule(){
   if(!_backupFileHandle)return;
   clearTimeout(_backupTimer);
   _backupTimer=setTimeout(()=>_backupWriteNow(),3000);
-}
-async function backupRestore(file){
-  if(!file)return;
-  try{
-    const text=await file.text();
-    const obj=JSON.parse(text);
-    const data=obj.data||obj;
-    let count=0;
-    Object.entries(data).forEach(([k,v])=>{
-      if(k.startsWith('_'))return;
-      try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));count++;}catch(e){}
-    });
-    colLoad();colUpdateHeaderBtn();_backupStatusUpdate();
-    alert('✓ Restored '+count+' data entries.\n\nRefresh the page to fully apply all changes.');
-  }catch(e){alert('Could not read this file — make sure it is a valid Strain Rabbit Hole backup.');}
 }
 function _backupStatusUpdate(){
   const el=document.getElementById('backup-status');
@@ -27967,7 +28089,7 @@ function _backupStatusUpdate(){
   if(!el)return;
   if(_backupFileHandle){
     const fname=_backupFileHandle.name||localStorage.getItem('srh_backup_filename')||'backup.json';
-    el.innerHTML='<span style="color:#4caf76;">● Connected:</span> <span style="color:var(--text);">'+fname+'</span> &nbsp;·&nbsp; <span style="opacity:.7;">changes auto-save every few seconds</span>';
+    el.innerHTML='<span style="color:#4caf76;">● Connected:</span> <span style="color:var(--text);">'+escHtml(fname)+'</span> &nbsp;·&nbsp; <span style="opacity:.7;">changes auto-save every few seconds</span>';
     if(btn)btn.textContent='💾 Change file';
   }else{
     const when=days===null?'<span style="color:#c08a20;">⚠ Never backed up.</span>':
@@ -27978,15 +28100,6 @@ function _backupStatusUpdate(){
     if(btn)btn.textContent=_fsaSupported?'💾 Connect file':'⬇ Export all data';
   }
 }
-// Patch localStorage so any srh_ write schedules an auto-save
-(function(){
-  const _orig=localStorage.setItem.bind(localStorage);
-  localStorage.setItem=function(k,v){
-    _orig(k,v);
-    if(k&&k.startsWith('srh_')&&typeof _backupSchedule==='function')_backupSchedule();
-  };
-})();
-
 function showSaveModal(){
   let m=document.getElementById('save-modal');
   if(m){m.style.display='flex';return;}
@@ -27995,8 +28108,7 @@ function showSaveModal(){
   m.style.cssText='position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;padding:24px;';
   m.onclick=(e)=>{if(e.target===m)m.style.display='none';};
   document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&document.getElementById('save-modal')?.style.display!=='none')document.getElementById('save-modal').style.display='none';});
-  const saved=_SAVE_KEYS.filter(k=>localStorage.getItem(k));
-  const hasData=saved.length>0;
+
   m.innerHTML=`<div style="background:var(--bg);border:.5px solid var(--border2);border-radius:6px;width:100%;max-width:460px;padding:24px;">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
       <span style="font-size:17px;">💾</span>
@@ -28005,48 +28117,23 @@ function showSaveModal(){
     </div>
     <div style="margin-bottom:20px;">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.06em;margin-bottom:10px;">SAVE TO FILE</div>
-      <div style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;">Downloads a <code style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--text);">.json</code> backup of your collection, lab crosses, notes, ratings, pheno stash, and calendar. Keep it somewhere safe — use it to restore on any browser or device.</div>
-      <button onclick="_saveExport()" style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:9px 18px;cursor:pointer;border:.5px solid var(--accent);background:rgba(168,159,110,0.1);border-radius:3px;color:var(--accent);letter-spacing:.05em;width:100%;">⬇ Download save file${hasData?' ('+saved.length+' data entries)':' (no data yet)'}</button>
+      <div style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;">Downloads a <code style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--text);">.json</code> backup of your collection, lab crosses, strain notes, ratings, Playground projects, map notes and preferences. Keep it somewhere safe — use it to restore on any browser or device.</div>
+      <button onclick="_saveExport()" style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:9px 18px;cursor:pointer;border:.5px solid var(--accent);background:rgba(168,159,110,0.1);border-radius:3px;color:var(--accent);letter-spacing:.05em;width:100%;">⬇ Download save file</button>
     </div>
     <div style="border-top:.5px solid var(--border);padding-top:18px;">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.06em;margin-bottom:10px;">LOAD FROM FILE</div>
-      <div style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;">Select a previously saved <code style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--text);">.json</code> backup to restore your data. <strong style="color:var(--text);">This will overwrite your current data.</strong></div>
+      <div style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;">Select a previously saved <code style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--text);">.json</code> backup to restore your data. <strong style="color:var(--text);">Either backup format works. Only listed categories are replaced.</strong></div>
       <label style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;padding:9px 18px;cursor:pointer;border:.5px solid var(--border2);background:transparent;border-radius:3px;color:var(--muted);letter-spacing:.05em;text-align:center;transition:all .12s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--muted)'">⬆ Choose save file to load<input type="file" accept=".json" onchange="_saveImport(this)" style="display:none;"></label>
       <div id="save-load-status" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#4caf76;margin-top:8px;min-height:16px;text-align:center;"></div>
     </div>
   </div>`;
   document.body.appendChild(m);
 }
-function _saveExport(){
-  const data={version:1,app:'Strain Rabbit Hole',savedAt:new Date().toISOString(),keys:{}};
-  _SAVE_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v)data.keys[k]=v;});
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;
-  a.download='strain-rabbit-hole-save-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
+function _saveExport(){_backupDownload(true);}
 function _saveImport(input){
-  const file=input.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=(e)=>{
-    try{
-      const data=JSON.parse(e.target.result);
-      if(!data.keys||typeof data.keys!=='object')throw new Error('Invalid save file format.');
-      let count=0;
-      Object.entries(data.keys).forEach(([k,v])=>{
-        if(_SAVE_KEYS.includes(k)){localStorage.setItem(k,v);count++;}
-      });
-      const el=document.getElementById('save-load-status');
-      if(el)el.textContent='✓ Loaded '+count+' entries. Refreshing in 2s…';
-      setTimeout(()=>location.reload(),2000);
-    }catch(err){
-      const el=document.getElementById('save-load-status');
-      if(el){el.textContent='Error: '+err.message;el.style.color='#e87';}
-    }
-  };
-  reader.readAsText(file);
+  const file=input.files[0];
+  input.value='';
+  return backupRestore(file);
 }
 
 // Resizable detail panel — drag the left edge of the popover
@@ -28079,7 +28166,7 @@ function _saveImport(input){
     }
     function onUp(){
       handle.classList.remove('dragging');
-      localStorage.setItem('pop-width',String(document.getElementById('popover').offsetWidth||_popW()));
+      _storeData('pop-width',String(document.getElementById('popover').offsetWidth||_popW()));
       document.removeEventListener('pointermove',onMove);
       document.removeEventListener('pointerup',onUp);
     }
